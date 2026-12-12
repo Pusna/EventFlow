@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      moto:
+        image: motoserver/moto:5.2.7
+        ports: ["5000:5000"]
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eventflow
+          POSTGRES_USER: eventflow
+          POSTGRES_PASSWORD: eventflow
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eventflow" --health-interval 3s --health-retries 20
+    env:
+      MOTO_URL: http://localhost:5000
+      INTEGRATION_DATABASE_URL: postgresql+psycopg://eventflow:eventflow@localhost:5433/eventflow
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Mypy
+        run: mypy
+
+      - name: Pytest (unit + integration) з покриттям
+        run: pytest tests/unit tests/integration --cov --cov-report=term --cov-report=xml --cov-fail-under=80
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: cdk synth (за замовчуванням)
+        working-directory: cdk
+        run: npx -y aws-cdk@2.1150.0 synth -q
+
+      - name: cdk synth (use_kinesis=true, use_nat=true)
+        working-directory: cdk
+        run: npx -y aws-cdk@2.1150.0 synth -q -c use_kinesis=true -c use_nat=true

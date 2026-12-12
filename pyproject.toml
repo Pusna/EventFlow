@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eventflow"
+version = "0.1.0"
+description = "EventFlow - платформа обробки та аналізу подій"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "boto3==1.44.23",
+    "pydantic==2.14.4",
+    "structlog==26.1.0",
+    "fastapi==0.168.0",
+    "uvicorn==0.56.0",
+    "sqlalchemy==2.1.10",
+    "alembic==1.20.1",
+    "psycopg[binary]==3.3.10",
+    "opensearch-py==3.2.0",
+    "pyathena==5.0.0",
+    "requests==2.34.2",
+]
+
+[project.optional-dependencies]
+
+cdk = [
+    "aws-cdk-lib==2.279.0",
+    "constructs==10.8.1",
+]
+
+local = [
+    "pyjwt[crypto]==2.15.1",
+]
+dev = [
+    "eventflow[cdk,local]",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "moto[server]==5.2.7",
+    "httpx==0.29.0",
+    "locust==2.48.0",
+    "ruff==0.17.7",
+    "mypy==2.4.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["cdk.out", "venv", ".venv", "task"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "stacks", "scripts"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "cdk", "scripts", "tests"]
+exclude = ["cdk\\.out"]
+explicit_package_bases = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: тести проти moto-сервера та Postgres",
+    "e2e: наскрізний тест проти повністю піднятого docker compose",
+]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/worker/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

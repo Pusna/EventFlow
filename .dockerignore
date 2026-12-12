@@ -1,0 +1,15 @@
+venv
+.venv
+.git
+.idea
+**/cdk.out
+**/node_modules
+task
+tests
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.coverage
+htmlcov
+.env

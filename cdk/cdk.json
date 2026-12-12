@@ -1,0 +1,11 @@
+{
+  "app": "python app.py",
+  "context": {
+    "use_kinesis": "false",
+    "use_nat": "false",
+    "alert_email": "alerts@example.com",
+    "budget_usd": "10",
+    "@aws-cdk/core:defaultCrossStackReferences": "strong",
+    "@aws-cdk/customresources:installLatestAwsSdkDefault": false
+  }
+}
